@@ -279,6 +279,8 @@ $("rv-cancel").addEventListener("click", closeReview);
 $("rv-file").addEventListener("change", onPhotoPicked);
 $("rv-text").addEventListener("input", e => { $("rv-count").textContent = e.target.value.length + "/200"; });
 $("photo-close").addEventListener("click", () => { $("photo-modal").hidden = true; $("photo-img").removeAttribute("src"); });
+$("photo-modal").addEventListener("click", e => { if (e.target === $("photo-modal")) $("photo-close").click(); });
+$("review-modal").addEventListener("click", e => { if (e.target === $("review-modal")) closeReview(); });
 document.addEventListener("keydown", e => {
   if (e.key !== "Escape") return;
   if (!$("photo-modal").hidden) $("photo-close").click();

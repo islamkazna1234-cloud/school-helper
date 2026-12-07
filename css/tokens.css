@@ -1,18 +1,33 @@
 :root{
-  --bg:#f5f6fa; --card:#ffffff; --ink:#16213e; --muted:#5b6478; --line:#e2e5ee;
-  --brand:#2b4acb; --brand-ink:#ffffff; --ok:#0f7b5a; --ok-bg:#dff5ec;
-  --warn:#8a5a00; --warn-bg:#fff0c9; --bad:#b42318; --bad-bg:#fde4e1; --info-bg:#e5ebff;
+  --bg:#f4f6fb; --card:#ffffff; --ink:#131b33; --muted:#5a647d; --line:#e3e7f2;
+  --brand:#2b4acb; --brand-2:#4f6df5; --brand-ink:#ffffff;
+  --ok:#0f7b5a; --ok-bg:#dcf5ec;
+  --warn:#945b00; --warn-bg:#fff1cc;
+  --bad:#b42318; --bad-bg:#fde4e1;
+  --info-bg:#e6ecff;
   --radius:16px;
+  --shadow-sm:0 1px 2px rgba(19,27,51,.05),0 4px 12px rgba(19,27,51,.04);
+  --shadow-md:0 8px 28px rgba(19,27,51,.12);
 }
 :root[data-theme="dark"]{
-  --bg:#0f1424; --card:#182036; --ink:#eef1fb; --muted:#a3adc7; --line:#2b3552;
-  --brand:#7c97ff; --brand-ink:#0f1424; --ok:#6fe0b6; --ok-bg:#123b30;
-  --warn:#ffd36b; --warn-bg:#3d2f0b; --bad:#ff9b92; --bad-bg:#431b18; --info-bg:#222c52;
+  --bg:#0c1120; --card:#151d33; --ink:#eef1fb; --muted:#9ea9c6; --line:#26314f;
+  --brand:#7c97ff; --brand-2:#99afff; --brand-ink:#0c1120;
+  --ok:#6fe0b6; --ok-bg:#123b30;
+  --warn:#ffd36b; --warn-bg:#3b2d0a;
+  --bad:#ff9b92; --bad-bg:#431b18;
+  --info-bg:#202a4f;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.25),0 6px 16px rgba(0,0,0,.22);
+  --shadow-md:0 12px 32px rgba(0,0,0,.45);
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
-    --bg:#0f1424; --card:#182036; --ink:#eef1fb; --muted:#a3adc7; --line:#2b3552;
-    --brand:#7c97ff; --brand-ink:#0f1424; --ok:#6fe0b6; --ok-bg:#123b30;
-    --warn:#ffd36b; --warn-bg:#3d2f0b; --bad:#ff9b92; --bad-bg:#431b18; --info-bg:#222c52;
+    --bg:#0c1120; --card:#151d33; --ink:#eef1fb; --muted:#9ea9c6; --line:#26314f;
+    --brand:#7c97ff; --brand-2:#99afff; --brand-ink:#0c1120;
+    --ok:#6fe0b6; --ok-bg:#123b30;
+    --warn:#ffd36b; --warn-bg:#3b2d0a;
+    --bad:#ff9b92; --bad-bg:#431b18;
+    --info-bg:#202a4f;
+    --shadow-sm:0 1px 2px rgba(0,0,0,.25),0 6px 16px rgba(0,0,0,.22);
+    --shadow-md:0 12px 32px rgba(0,0,0,.45);
   }
 }

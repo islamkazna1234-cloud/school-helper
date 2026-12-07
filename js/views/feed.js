@@ -3,6 +3,9 @@ import { $, esc, ago, stars, sanitizeSubjects } from "../utils.js";
 import { state, hoursLeft } from "../state.js";
 
 export const emptyHtml = text => `<div class="empty">${esc(text)}</div>`;
+const skeletonHtml = (count = 3) => Array.from({ length: count }, () =>
+  `<div class="card skel-card" aria-hidden="true"><div class="skel w40"></div><div class="skel w70"></div><div class="skel w90"></div></div>`
+).join("");
 
 export function renderSubjectPicker(containerId, selectedList, actionName) {
   const box = $(containerId);
@@ -135,6 +138,10 @@ export function renderChips() {
 }
 
 export function renderFeed() {
+  if (state.loading && !state.requests.length) {
+    $("feed").innerHTML = skeletonHtml(4);
+    return;
+  }
   const q = $("f-search").value.trim().toLowerCase();
   const mySet = new Set((state.currentUser && state.currentUser.subjects) || []);
   const isMySubject = r => mySet.has(r.subject);

@@ -10,6 +10,7 @@ export const db = (configured && window.supabase)
 
 export const state = {
   rulesOk: lsGet(RULES_KEY) === "1",
+  loading: false,
   currentUser: null,
   requests: [],
   view: "feed",

@@ -61,6 +61,8 @@ export async function loadModReviews() {
     triggerRender();
   } catch (e) {
     toast(friendly(e));
+  } finally {
+    state.loading = false;
   }
 }
 
@@ -72,11 +74,15 @@ export async function loadStats() {
     triggerRender();
   } catch (e) {
     toast(friendly(e));
+  } finally {
+    state.loading = false;
   }
 }
 
 export async function refresh() {
   if (!db || !state.currentUser) return;
+  const initialLoad = !state.requests.length;
+  if (initialLoad) { state.loading = true; triggerRender(); }
   try {
     if (Date.now() - state.lastSweep > 300000) {
       state.lastSweep = Date.now();
@@ -90,7 +96,7 @@ export async function refresh() {
       db.rpc("helper_ratings")
     ]);
     const err = a.error || b.error || c.error || d.error || e2.error;
-    if (err) { toast(friendly(err)); return; }
+    if (err) { state.loading = false; triggerRender(); toast(friendly(err)); return; }
     const contacts = new Map(b.data.map(x => [x.request_id, x.telegram]));
     const mine = new Set(c.data.map(x => x.request_id));
     state.ratings = new Map((e2.data || []).map(x => [x.helper_id, { avg: x.avg_rating, cnt: x.cnt }]));
@@ -99,12 +105,15 @@ export async function refresh() {
     detectNotificationChanges(nextRequests, nextReviews);
     state.requests = nextRequests;
     state.reviews = nextReviews;
+    state.loading = false;
     triggerRender();
     if (state.view === "profile") loadProfileExtras();
     if (state.view === "stats") loadStats();
     if (state.view === "mod") loadModReviews();
   } catch (e) {
     toast(friendly(e));
+  } finally {
+    state.loading = false;
   }
 }
 
@@ -149,6 +158,8 @@ export async function showPhoto(id) {
     $("photo-modal").hidden = false;
   } catch (e) {
     toast(friendly(e));
+  } finally {
+    state.loading = false;
   }
 }
 

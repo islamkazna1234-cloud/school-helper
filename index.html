@@ -21,7 +21,10 @@
 
   <!-- RULES -->
   <section id="v-rules" class="view" hidden>
-    <h1>👋 Добро пожаловать</h1>
+    <div class="brand-hero">
+      <img src="icons/icon-192.png" alt="Birge logo" class="brand-logo">
+      <h1>Добро пожаловать</h1>
+    </div>
     <p class="sub">Birge: здесь ученики помогают ученикам. Прочитайте правила.</p>
     <div class="card">
       <h3>Правила</h3>
@@ -42,7 +45,10 @@
 
   <!-- LOGIN -->
   <section id="v-login" class="view" hidden>
-    <h1>🎓 Birge</h1>
+    <div class="brand-hero">
+      <img src="icons/icon-192.png" alt="Birge logo" class="brand-logo">
+      <h1>Birge</h1>
+    </div>
     <p class="sub">Ученики помогают ученикам. Введите имя и класс, чтобы войти.</p>
     <form id="login-form" novalidate>
       <div class="field">
@@ -76,7 +82,7 @@
       <input id="f-search" type="search" maxlength="60" placeholder="Тема, предмет или слово из описания">
     </div>
     <div class="chips" id="chips" role="group" aria-label="Filter by subject"></div>
-    <div id="feed"></div>
+    <div id="feed" class="card-grid"></div>
   </section>
 
   <!-- CREATE / EDIT -->
@@ -112,7 +118,7 @@
       <button type="button" class="role-tab on" id="rtab-asked" data-action="mtab" data-mtab="asked" aria-selected="true">🙋 Мои вопросы (0)</button>
       <button type="button" class="role-tab" id="rtab-helped" data-action="mtab" data-mtab="helped" aria-selected="false">🤝 Я помогал (0)</button>
     </div>
-    <div id="mine"></div>
+    <div id="mine" class="card-grid"></div>
   </section>
 
   <!-- PROFILE -->
@@ -156,10 +162,10 @@
     <button class="back" data-action="tab" data-tab="profile" aria-label="Go back to profile">← Назад</button>
     <h2>🛡️ Панель модератора</h2>
     <p class="sub">Запросы на проверке скрыты из ленты.</p>
-    <div id="mod-list"></div>
+    <div id="mod-list" class="card-grid"></div>
     <h2 style="margin-top:24px">Последние отзывы</h2>
     <p class="sub">Следите за повторяющимися парами и слишком быстрыми закрытиями.</p>
-    <div id="mod-reviews"></div>
+    <div id="mod-reviews" class="card-grid"></div>
   </section>
 
   <!-- NOTIFICATIONS -->
@@ -188,6 +194,7 @@
 
 <nav id="nav" hidden aria-label="Main navigation">
   <div class="in">
+    <div class="nav-brand"><img src="icons/icon-192.png" alt=""><span>Birge</span></div>
     <button class="tab" data-action="tab" data-tab="feed" aria-label="Open feed"><span class="i" aria-hidden="true">📋</span>Лента</button>
     <button class="tab" data-action="tab" data-tab="create" aria-label="Create a new request"><span class="i" aria-hidden="true">➕</span>Запрос</button>
     <button class="tab" data-action="tab" data-tab="mine" aria-label="Open my requests"><span class="i" aria-hidden="true">⚡</span>Мои</button>
