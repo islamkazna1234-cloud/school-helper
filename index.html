@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Birge — школьная взаимопомощь</title>
+<meta name="theme-color" content="#2b4acb">
+<meta name="description" content="Ученики помогают ученикам">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Birge">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+:root{
+  --bg:#f5f6fa; --card:#ffffff; --ink:#16213e; --muted:#5b6478; --line:#e2e5ee;
+  --brand:#2b4acb; --brand-ink:#ffffff; --ok:#0f7b5a; --ok-bg:#dff5ec;
+  --warn:#8a5a00; --warn-bg:#fff0c9; --bad:#b42318; --bad-bg:#fde4e1; --info-bg:#e5ebff;
+  --radius:16px;
+}
+:root[data-theme="dark"]{
+  --bg:#0f1424; --card:#182036; --ink:#eef1fb; --muted:#a3adc7; --line:#2b3552;
+  --brand:#7c97ff; --brand-ink:#0f1424; --ok:#6fe0b6; --ok-bg:#123b30;
+  --warn:#ffd36b; --warn-bg:#3d2f0b; --bad:#ff9b92; --bad-bg:#431b18; --info-bg:#222c52;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1424; --card:#182036; --ink:#eef1fb; --muted:#a3adc7; --line:#2b3552;
+    --brand:#7c97ff; --brand-ink:#0f1424; --ok:#6fe0b6; --ok-bg:#123b30;
+    --warn:#ffd36b; --warn-bg:#3d2f0b; --bad:#ff9b92; --bad-bg:#431b18; --info-bg:#222c52;
+  }
+}
+*{box-sizing:border-box}
+html{height:100%}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);
+  font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+.wrap{max-width:560px;margin:0 auto;padding:20px 16px}
+h1{font-size:28px;line-height:1.15;margin:0 0 4px;letter-spacing:-.02em}
+h2{font-size:21px;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:0 0 20px;font-size:15px}
+[hidden]{display:none!important}
+.view{animation:in .2s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+label{display:block;font-weight:600;font-size:14px;margin:0 0 6px}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:12px;
+  background:var(--card);color:var(--ink);font:inherit;transition:border-color .15s,box-shadow .15s}
+textarea{min-height:100px;resize:vertical}
+input:focus,select:focus,textarea:focus,.btn:focus-visible,.tab:focus-visible,.icon-btn:focus-visible{
+  outline:3px solid color-mix(in srgb,var(--brand) 45%,transparent);outline-offset:1px;border-color:var(--brand)}
+.field{margin-bottom:16px}
+.hint{font-size:13px;color:var(--muted);margin-top:5px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg label{margin:0;font-weight:600}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg span{display:block;text-align:center;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer;transition:all .15s}
+.seg input:checked+span{background:var(--info-bg);border-color:var(--brand);color:var(--brand)}
+.seg input:focus-visible+span{outline:3px solid color-mix(in srgb,var(--brand) 45%,transparent)}
+
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;padding:10px 16px;
+  border:1px solid transparent;border-radius:12px;font:inherit;font-weight:600;cursor:pointer;text-decoration:none;
+  background:var(--brand);color:var(--brand-ink);transition:transform .1s,opacity .15s}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.ok{background:var(--ok-bg);color:var(--ok)}
+.btn.bad{background:var(--bad-bg);color:var(--bad)}
+.btn.tg{background:var(--info-bg);color:var(--brand)}
+.btn.off{opacity:.55;cursor:not-allowed}
+.btn-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:12px}
+.card.urgent{border-left:5px solid var(--warn)}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--info-bg);color:var(--brand)}
+.tag.open{background:var(--ok-bg);color:var(--ok)}
+.tag.in_progress,.tag.urg{background:var(--warn-bg);color:var(--warn)}
+.tag.resolved{background:var(--line);color:var(--muted)}
+.tag.under_review{background:var(--bad-bg);color:var(--bad)}
+.card h3{margin:0 0 4px;font-size:17px;line-height:1.3}
+.card p.desc{margin:0 0 10px;color:var(--muted);overflow-wrap:anywhere}
+.meta{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;margin-bottom:10px}
+.note{margin:0 0 8px;font-size:14px;background:var(--bg);border-radius:10px;padding:8px 10px}
+.stack{display:grid;gap:8px}
+.icon-btn{min-width:44px;min-height:44px;margin:-8px -8px 0 0;border:0;background:transparent;border-radius:12px;font-size:18px;cursor:pointer;color:var(--muted)}
+.icon-btn:hover{background:var(--bad-bg);color:var(--bad)}
+.back{display:inline-flex;align-items:center;gap:6px;margin-bottom:12px;padding:6px 0;background:none;border:0;color:var(--muted);font:inherit;font-weight:600;cursor:pointer;min-height:44px}
+.empty{text-align:center;color:var(--muted);padding:32px 12px;border:1px dashed var(--line);border-radius:var(--radius)}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:16px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.stat b{display:block;font-size:22px}
+.stat small{color:var(--muted);font-size:12px}
+
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);
+  display:flex;justify-content:center;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));z-index:10}
+nav .in{display:flex;width:100%;max-width:560px}
+.tab{flex:1;min-height:52px;border:0;background:none;color:var(--muted);font:inherit;font-size:12px;font-weight:600;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;border-radius:12px}
+.tab .i{font-size:20px;line-height:1}
+.tab[aria-current="page"]{color:var(--brand)}
+#toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);
+  background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;
+  opacity:0;pointer-events:none;transition:all .25s;z-index:20;max-width:90%}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 16px 10px;margin:0 -16px 8px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:36px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:all .15s}
+.chip.on{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.pick-grid{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.rules{margin:0;padding-left:20px}.rules li{margin-bottom:8px}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:600;margin:16px 0;cursor:pointer}
+.check input{width:22px;height:22px;flex:none;margin:0}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.modal{position:fixed;inset:0;background:rgba(10,15,35,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:30}
+.modal .box{background:var(--card);border-radius:var(--radius);padding:20px;width:100%;max-width:420px;border:1px solid var(--line)}
+.board{margin:0;padding:0;list-style:none}
+.board li{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.board li:first-child{border-top:0}
+.card h3+.board{margin-top:6px}
+.stars{display:flex;gap:6px;justify-content:center;margin:4px 0 14px}
+.star{width:48px;height:48px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:26px;line-height:1;color:var(--line);cursor:pointer;transition:all .15s}
+.star.on{color:#f5a524;border-color:#f5a524;background:var(--warn-bg)}
+.stars-ro{color:#f5a524;letter-spacing:2px}
+.safe{font-size:13px;background:var(--info-bg);border-radius:10px;padding:10px;margin:0 0 10px}
+.modal .box{max-height:92vh;overflow:auto}
+.thumb{width:100%;max-height:180px;object-fit:cover;border-radius:12px;margin-bottom:8px}
+
+.role-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.role-tab{min-height:42px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);
+  color:var(--muted);font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:all .15s}
+.role-tab.on{background:var(--info-bg);border-color:var(--brand);color:var(--brand)}
+.role-badge{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px}
+.role-badge.asked{background:var(--info-bg);color:var(--brand)}
+.role-badge.helped{background:var(--ok-bg);color:var(--ok)}
+.pts-pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;margin-bottom:6px}
+.pts-pill.win{background:var(--ok-bg);color:var(--ok)}
+.pts-pill.zero{background:var(--line);color:var(--muted)}
+
+.top-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}
+.top-bar h1,.top-bar h2{margin:0}
+.notif-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;
+  min-width:44px;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:12px;
+  background:var(--card);color:var(--ink);font:inherit;font-size:18px;cursor:pointer;transition:all .15s}
+.notif-btn:hover{border-color:var(--brand);background:var(--info-bg)}
+.notif-badge{position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;padding:0 5px;
+  border-radius:999px;background:var(--bad);color:#fff;font-size:11px;font-weight:700;
+  line-height:19px;text-align:center}
+.notif-list{display:grid;gap:8px;margin-top:10px}
+.notif-item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;
+  text-align:left;width:100%;font:inherit;color:var(--ink);cursor:pointer;transition:border-color .15s,background .15s}
+.notif-item.unread{border-color:var(--brand);background:color-mix(in srgb,var(--info-bg) 55%,var(--card))}
+.notif-item:hover{border-color:var(--brand)}
+.notif-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
+.notif-title{font-weight:700;font-size:14px}
+.notif-time{font-size:12px;color:var(--muted);white-space:nowrap}
+.notif-body{font-size:13px;color:var(--muted);margin:0;overflow-wrap:anywhere}
+.notif-actions{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.notif-actions .btn{width:auto;flex:1;min-width:140px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- RULES -->
+  <section id="v-rules" class="view" hidden>
+    <h1>👋 Добро пожаловать</h1>
+    <p class="sub">Birge: здесь ученики помогают ученикам. Прочитайте правила.</p>
+    <div class="card">
+      <h3>Правила</h3>
+      <ul class="rules">
+        <li>Не публикуйте номера телефонов и полные фамилии.</li>
+        <li>Будьте вежливы с теми, кто вам помогает.</li>
+        <li>Не просите решить за вас контрольную или тест. Просите объяснить тему.</li>
+        <li>Если запрос нарушает правила, нажмите 🚩.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Конфиденциальность</h3>
+      <p class="desc">Ваше имя и класс видны другим ученикам. Ваш Telegram виден только тому, кто взял ваш запрос. Модератор школы может удалить любой запрос.</p>
+    </div>
+    <label class="check"><input type="checkbox" id="rules-ok"> Я прочитал(а) правила и согласен(на)</label>
+    <button class="btn" id="rules-btn" disabled>Продолжить</button>
+  </section>
+
+  <!-- LOGIN -->
+  <section id="v-login" class="view" hidden>
+    <h1>🎓 Birge</h1>
+    <p class="sub">Ученики помогают ученикам. Введите имя и класс, чтобы войти.</p>
+    <form id="login-form" novalidate>
+      <div class="field">
+        <label for="l-name">Имя</label>
+        <input id="l-name" maxlength="30" autocomplete="given-name" placeholder="Например: Алихан" required>
+      </div>
+      <div class="field">
+        <label for="l-grade">Класс</label>
+        <select id="l-grade"></select>
+      </div>
+      <div class="field">
+        <label for="l-code">Код школы</label>
+        <input id="l-code" maxlength="30" autocomplete="off" autocapitalize="characters" placeholder="Спросите у учителя информатики">
+      </div>
+      <div class="field">
+        <label>В каких предметах можете помогать? <span class="hint" style="font-weight:400">(необязательно)</span></label>
+        <div class="pick-grid" id="login-subjects" role="group" aria-label="Optional helper subjects"></div>
+        <div class="hint">Выбор поможет быстрее находить подходящие запросы. Можно изменить позже в профиле.</div>
+      </div>
+      <p class="note" id="setup-msg" hidden></p>
+      <button class="btn" type="submit">Войти</button>
+    </form>
+  </section>
+
+  <!-- FEED -->
+  <section id="v-feed" class="view" hidden>
+    <div class="top-bar"><h2>Лента запросов</h2><button type="button" class="notif-btn" data-action="tab" data-tab="notif" aria-label="Открыть уведомления">🔔<span class="notif-badge" data-notif-badge hidden>0</span></button></div>
+    <p class="sub">Выберите вопрос, в котором можете помочь.</p>
+    <div class="field">
+      <label for="f-search">Поиск</label>
+      <input id="f-search" type="search" maxlength="60" placeholder="Тема, предмет или слово из описания">
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="Filter by subject"></div>
+    <div id="feed"></div>
+  </section>
+
+  <!-- CREATE / EDIT -->
+  <section id="v-create" class="view" hidden>
+    <button class="back" data-action="tab" data-tab="feed" aria-label="Go back to the feed">← Назад</button>
+    <h2 id="c-title">Новый запрос</h2>
+    <p class="sub">Опишите, что непонятно. Telegram увидит только тот, кто возьмёт запрос.</p>
+    <form id="create-form" novalidate>
+      <div class="field"><label for="c-subject">Предмет</label><select id="c-subject"></select></div>
+      <div class="field" id="c-urg-field">
+        <label id="urg-l">Срочность</label>
+        <div class="seg" role="radiogroup" aria-labelledby="urg-l">
+          <label><input type="radio" name="urgency" value="urgent" checked><span>🔥 Сегодня</span></label>
+          <label><input type="radio" name="urgency" value="normal"><span>🕒 На неделе</span></label>
+        </div>
+      </div>
+      <div class="field"><label for="c-topic">Тема</label><input id="c-topic" maxlength="80" placeholder="Например: циклы while в Python" required></div>
+      <div class="field"><label for="c-desc">Подробности</label><textarea id="c-desc" maxlength="500" placeholder="Что именно не получается?" required></textarea></div>
+      <div class="field" id="c-tg-field">
+        <label for="c-tg">Ваш Telegram</label>
+        <input id="c-tg" maxlength="33" placeholder="@username" autocapitalize="none">
+        <div class="hint">5–32 символа: латиница, цифры и _. Одновременно можно иметь до 3 активных запросов.</div>
+      </div>
+      <button class="btn" id="c-submit" type="submit">Опубликовать запрос</button>
+    </form>
+  </section>
+
+  <!-- MINE -->
+  <section id="v-mine" class="view" hidden>
+    <div class="top-bar"><h2>Мои запросы</h2><button type="button" class="notif-btn" data-action="tab" data-tab="notif" aria-label="Открыть уведомления">🔔<span class="notif-badge" data-notif-badge hidden>0</span></button></div>
+    <p class="sub">Разделено на ваши вопросы и заявки, где вы помогали.</p>
+    <div class="role-tabs" role="tablist" aria-label="Filter my requests by role">
+      <button type="button" class="role-tab on" id="rtab-asked" data-action="mtab" data-mtab="asked" aria-selected="true">🙋 Мои вопросы (0)</button>
+      <button type="button" class="role-tab" id="rtab-helped" data-action="mtab" data-mtab="helped" aria-selected="false">🤝 Я помогал (0)</button>
+    </div>
+    <div id="mine"></div>
+  </section>
+
+  <!-- PROFILE -->
+  <section id="v-profile" class="view" hidden>
+    <div class="top-bar"><h2 id="p-name">Профиль</h2><button type="button" class="notif-btn" data-action="tab" data-tab="notif" aria-label="Открыть уведомления">🔔<span class="notif-badge" data-notif-badge hidden>0</span></button></div>
+    <p class="sub" id="p-grade"></p>
+    <div class="stats">
+      <div class="stat"><b id="s-asked">0</b><small>Вопросов</small></div>
+      <div class="stat"><b id="s-helped">0</b><small>Помогал(а)</small></div>
+      <div class="stat"><b id="s-points">0</b><small>Баллы ⭐</small></div>
+    </div>
+    <div class="card">
+      <h3>📚 Мои предметы для помощи</h3>
+      <p class="hint" style="margin-bottom:10px">Необязательно. Выбранные предметы поднимаются выше в ленте и доступны по быстрому фильтру.</p>
+      <div class="pick-grid" id="profile-subjects" role="group" aria-label="My helper subjects"></div>
+      <button class="btn ghost" id="save-subjects-btn" type="button">Сохранить предметы</button>
+    </div>
+    <div class="card">
+      <h3>⭐ Мой рейтинг</h3>
+      <div id="my-rating"></div>
+    </div>
+    <div class="card">
+      <h3>🏆 Топ недели</h3>
+      <ul class="board" id="board"></ul>
+    </div>
+    <div class="card" id="mod-card" hidden>
+      <h3>Модератор</h3>
+      <div class="stack">
+        <button class="btn ghost" id="mod-btn" data-action="tab" data-tab="mod">Запросы на проверке</button>
+        <button class="btn ghost" data-action="tab" data-tab="stats" aria-label="Open statistics">📊 Статистика</button>
+      </div>
+    </div>
+    <div class="stack">
+      <button class="btn ghost" id="theme-btn" type="button" data-action="theme">🎨 Тема: Авто</button>
+      <button class="btn ghost" data-action="logout">Сменить имя или класс</button>
+    </div>
+  </section>
+
+  <!-- MODERATOR -->
+  <section id="v-mod" class="view" hidden>
+    <button class="back" data-action="tab" data-tab="profile" aria-label="Go back to profile">← Назад</button>
+    <h2>🛡️ Панель модератора</h2>
+    <p class="sub">Запросы на проверке скрыты из ленты.</p>
+    <div id="mod-list"></div>
+    <h2 style="margin-top:24px">Последние отзывы</h2>
+    <p class="sub">Следите за повторяющимися парами и слишком быстрыми закрытиями.</p>
+    <div id="mod-reviews"></div>
+  </section>
+
+  <!-- NOTIFICATIONS -->
+  <section id="v-notif" class="view" hidden>
+    <button class="back" data-action="tab" data-tab="feed" aria-label="Назад к ленте">← Назад</button>
+    <div class="top-bar">
+      <h2>🔔 Уведомления</h2>
+      <span class="tag" id="notif-unread-label">0 новых</span>
+    </div>
+    <p class="sub">События по вашим запросам, помощи, отзывам и модерации.</p>
+    <div class="notif-actions">
+      <button type="button" class="btn ghost" id="notif-read-all">Отметить всё прочитанным</button>
+      <button type="button" class="btn ghost" id="notif-clear">Очистить список</button>
+    </div>
+    <div id="notif-list" class="notif-list"></div>
+  </section>
+
+  <!-- STATISTICS -->
+  <section id="v-stats" class="view" hidden>
+    <button class="back" data-action="tab" data-tab="profile" aria-label="Go back to profile">← Назад</button>
+    <h2>📊 Статистика</h2>
+    <p class="sub">Активность помощников по классам.</p>
+    <div id="stats-body"></div>
+  </section>
+</div>
+
+<nav id="nav" hidden aria-label="Main navigation">
+  <div class="in">
+    <button class="tab" data-action="tab" data-tab="feed" aria-label="Open feed"><span class="i" aria-hidden="true">📋</span>Лента</button>
+    <button class="tab" data-action="tab" data-tab="create" aria-label="Create a new request"><span class="i" aria-hidden="true">➕</span>Запрос</button>
+    <button class="tab" data-action="tab" data-tab="mine" aria-label="Open my requests"><span class="i" aria-hidden="true">⚡</span>Мои</button>
+    <button class="tab" data-action="tab" data-tab="profile" aria-label="Open profile"><span class="i" aria-hidden="true">👤</span>Профиль</button>
+  </div>
+</nav>
+<div id="review-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="rv-title" hidden>
+  <div class="box">
+    <h3 id="rv-title">Как прошла помощь? 🎉</h3>
+    <p class="sub" style="margin-bottom:10px">Помощник: <b id="rv-helper"></b></p>
+    <div class="stars" id="rv-stars" role="radiogroup" aria-label="Rating from 1 to 5 stars"></div>
+    <div id="rv-tags-wrap" hidden>
+      <label>Выберите до 3 вариантов</label>
+      <div class="tags" id="rv-tags" style="margin-bottom:12px"></div>
+    </div>
+    <div class="field">
+      <label for="rv-text">Отзыв (необязательно)</label>
+      <textarea id="rv-text" maxlength="200" style="min-height:70px" placeholder="Пара слов о помощи"></textarea>
+      <div class="hint" id="rv-count">0/200</div>
+    </div>
+    <div class="field">
+      <label for="rv-file">Фото учебного материала (необязательно)</label>
+      <p class="safe">🔒 Только учебное: тетрадь, код, условие задачи. Без лиц, имён, телефонов и другой личной информации. Фото видят только вы, помощник и модератор.</p>
+      <input id="rv-file" type="file" accept="image/*">
+      <div id="rv-photo-box" hidden style="margin-top:8px">
+        <img id="rv-preview" class="thumb" alt="Preview of the attached photo">
+        <button class="btn ghost" type="button" data-action="rmpreview" aria-label="Remove the attached photo">Убрать фото</button>
+      </div>
+    </div>
+    <div class="btn-pair">
+      <button class="btn ghost" id="rv-cancel" type="button">Отмена</button>
+      <button class="btn ok" id="rv-submit" type="button" disabled>Отправить и закрыть</button>
+    </div>
+  </div>
+</div>
+<div id="photo-modal" class="modal" role="dialog" aria-modal="true" aria-label="Attached study photo" hidden>
+  <div class="box">
+    <img id="photo-img" alt="Study material attached to the review" style="width:100%;border-radius:12px">
+    <button class="btn ghost" id="photo-close" type="button" style="margin-top:12px">Закрыть</button>
+  </div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+"use strict";
+/* ====== Подключение к Supabase (публичный ключ, его можно хранить в коде) ====== */
+const SUPABASE_URL = "https://wefqmswlxazmqfzaouat.supabase.co";
+const SUPABASE_KEY = "sb_publishable_KcDTzUvK4vr3aE1YRoUnfQ_APgSM5y0";
+/* ================================================================================ */
+const RULES_KEY = "schoolhelp.rules.v1", POST_KEY = "schoolhelp.lastpost.v1", THEME_KEY = "schoolhelp.theme.v1";
+const SUBJECTS_KEY_PREFIX = "schoolhelp.subjects.v1.";
+const COOLDOWN_S = 60, MAX_ACTIVE = 3, RETURN_H = 24, POINTS = 10;
+const SUBJECTS = ["Математика","Физика","Информатика","Химия","Биология","История","География","Русский язык","Казахский язык","Английский язык","Другое"];
+const HELPER_SUBJECTS = SUBJECTS.filter(s => s !== "Другое");
+const STATUS_LABEL = {open:"🟢 Ищет помощь", in_progress:"🟡 В процессе", resolved:"✅ Решено", under_review:"🚩 На проверке"};
+
+/* ---------- Безопасность и помощники ---------- */
+function escapeHtml(str){
+  return String(str ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+}
+const esc = escapeHtml;
+function validateTelegram(input){
+  const handle = String(input).trim().replace(/^@/,"");
+  if(/^[A-Za-z0-9_]{5,32}$/.test(handle)) return handle;
+  alert("Неверный Telegram-ник. Нужно 5–32 символа: латинские буквы, цифры и _ (можно с @ в начале).");
+  return null;
+}
+function friendly(err){
+  const m = String((err && err.message) || err || "");
+  if(!navigator.onLine || /failed to fetch|networkerror|load failed|network request failed|fetch/i.test(m))
+    return "Проверьте подключение к интернету";
+  return m || "Что-то пошло не так. Попробуйте ещё раз";
+}
+const lsGet = k => { try{ return localStorage.getItem(k); }catch(e){ return null; } };
+const lsSet = (k,v) => { try{ localStorage.setItem(k,v); }catch(e){} };
+const $ = id => document.getElementById(id);
+
+/* ---------- Состояние ---------- */
+const configured = !/YOUR-/.test(SUPABASE_URL + SUPABASE_KEY);
+const db = (configured && window.supabase) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+let rulesOk = lsGet(RULES_KEY) === "1";
+let currentUser = null, requests = [], view = "feed";
+let filterSubject = "", mineTab = "asked", editingId = null, resolvingId = null, lastSweep = 0;
+let myPoints = 0, board = [], stats = null;
+let reviews = new Map(), ratings = new Map(), myReviews = null, modReviews = [];
+let loginSubjects = [], profileSubjects = [];
+const TAGS_GOOD = ["Объяснил понятно","Помог разобраться","Быстро ответил","Был вежлив","Терпеливо объяснял"];
+const TAGS_LOW = ["Объяснение было непонятным","Долго отвечал","Не помог по теме"];
+let rv = {rating:0, tags:[], image:null, busy:false};
+const stars = n => "★".repeat(n) + "☆".repeat(5 - n);
+
+function sanitizeSubjects(list){
+  if(!Array.isArray(list)) return [];
+  const allowed = new Set(HELPER_SUBJECTS);
+  return [...new Set(list.map(x => String(x)).filter(s => allowed.has(s)))];
+}
+function loadSavedSubjects(userId){
+  if(!userId) return [];
+  try{
+    const raw = lsGet(SUBJECTS_KEY_PREFIX + userId);
+    return sanitizeSubjects(raw ? JSON.parse(raw) : []);
+  }catch(e){ return []; }
+}
+function saveLocalSubjects(userId, list){
+  if(!userId) return;
+  lsSet(SUBJECTS_KEY_PREFIX + userId, JSON.stringify(sanitizeSubjects(list)));
+}
+async function syncProfileSubjectsToDb(userId, list){
+  if(!db || !userId) return;
+  try{
+    const {error} = await db.rpc("update_my_subjects", {p_subjects: sanitizeSubjects(list)});
+    if(error) console.warn("update_my_subjects:", error.message);
+  }catch(e){ console.warn("update_my_subjects:", e); }
+}
+
+const THEME_LABELS = {auto:"🎨 Тема: Авто", light:"☀️ Тема: Светлая", dark:"🌙 Тема: Тёмная"};
+function applyTheme(mode){
+  const m = (mode === "light" || mode === "dark") ? mode : "auto";
+  if(m === "auto") document.documentElement.removeAttribute("data-theme");
+  else document.documentElement.setAttribute("data-theme", m);
+  const btn = $("theme-btn");
+  if(btn) btn.textContent = THEME_LABELS[m];
+}
+function cycleTheme(){
+  const cur = lsGet(THEME_KEY) || "auto";
+  const next = cur === "auto" ? "light" : cur === "light" ? "dark" : "auto";
+  lsSet(THEME_KEY, next);
+  applyTheme(next);
+}
+
+function toast(msg){
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast.t); toast.t = setTimeout(()=>t.classList.remove("show"), 3000);
+}
+function ago(ts){
+  const m = Math.max(0, Math.round((Date.now()-ts)/60000));
+  if(m < 1) return "только что";
+  if(m < 60) return m+" мин назад";
+  const h = Math.round(m/60);
+  return h < 24 ? h+" ч назад" : Math.round(h/24)+" дн. назад";
+}
+const find = id => requests.find(r => r.id === Number(id));
+function setUser(p){
+  const dbSubjects = sanitizeSubjects(p.helper_subjects);
+  const localSubjects = loadSavedSubjects(p.id);
+  const merged = dbSubjects.length ? dbSubjects : localSubjects;
+  if(dbSubjects.length) saveLocalSubjects(p.id, dbSubjects);
+  currentUser = {
+    id:p.id, name:p.name, grade:p.grade, nickname:p.name+", "+p.grade,
+    isMod:!!p.is_moderator, subjects:merged
+  };
+  profileSubjects = [...merged];
+  if(filterSubject === "__MINE__" && !currentUser.subjects.length) filterSubject = "";
+  loadNotifications();
+  updateNotifBadges();
+}
+const activeCount = () => requests.filter(r => r.authorId === currentUser.id && (r.status === "open" || r.status === "in_progress")).length;
+const cooldownLeft = () => Math.max(0, COOLDOWN_S - Math.floor((Date.now() - Number(lsGet(POST_KEY) || 0)) / 1000));
+const hoursLeft = r => Math.max(1, Math.ceil((r.claimedAt + RETURN_H*3600000 - Date.now()) / 3600000));
+
+/* ---------- Работа с сервером ---------- */
+function fromRow(r, contacts, mine){
+  return {id:r.id, authorId:r.author_id, author:r.author, subject:r.subject, urgency:r.urgency,
+    topic:r.topic, desc:r.description, status:r.status, helperId:r.helper_id, helper:r.helper,
+    reportsCount:r.reports_count, reportedBy: mine.has(r.id) ? [currentUser.id] : [],
+    telegram: contacts.get(r.id) || null, createdAt: Date.parse(r.created_at),
+    claimedAt: r.claimed_at ? Date.parse(r.claimed_at) : null,
+    closedAt: r.closed_at ? Date.parse(r.closed_at) : null,
+    thanks: r.thanks || null, points: r.points || 0, hasProof: !!r.has_proof};
+}
+async function refresh(){
+  if(!db || !currentUser) return;
+  try{
+    if(Date.now() - lastSweep > 300000){
+      lastSweep = Date.now();
+      await db.rpc("sweep_stale");
+    }
+    const [a, b, c, d, e2] = await Promise.all([
+      db.from("requests").select("*").order("created_at",{ascending:false}).limit(200),
+      db.from("request_contacts").select("*"),
+      db.from("reports").select("request_id"),
+      db.from("request_reviews").select("*"),
+      db.rpc("helper_ratings")
+    ]);
+    const err = a.error || b.error || c.error || d.error || e2.error;
+    if(err){ toast(friendly(err)); return; }
+    const contacts = new Map(b.data.map(x => [x.request_id, x.telegram]));
+    const mine = new Set(c.data.map(x => x.request_id));
+    ratings = new Map((e2.data || []).map(x => [x.helper_id, {avg:x.avg_rating, cnt:x.cnt}]));
+    const nextRequests = a.data.map(r => fromRow(r, contacts, mine));
+    const nextReviews = new Map(d.data.map(x => [x.request_id, {rating:x.rating, tags:x.tags || [], body:x.review_text}]));
+    detectNotificationChanges(nextRequests, nextReviews);
+    requests = nextRequests;
+    reviews = nextReviews;
+    render();
+    if(view === "profile") loadProfileExtras();
+    if(view === "stats") loadStats();
+    if(view === "mod") loadModReviews();
+  }catch(e){ toast(friendly(e)); }
+}
+async function call(name, args, okMsg){
+  try{
+    const {data, error} = await db.rpc(name, args);
+    if(error){ toast(friendly(error)); await refresh(); return null; }
+    if(okMsg) toast(okMsg);
+    await refresh();
+    return data ?? true;
+  }catch(e){ toast(friendly(e)); return null; }
+}
+async function loadProfileExtras(){
+  try{
+    const [p, l, m] = await Promise.all([db.rpc("my_points"), db.rpc("weekly_leaderboard"), db.rpc("my_reviews")]);
+    if(!p.error) myPoints = p.data || 0;
+    if(!l.error) board = l.data || [];
+    if(!m.error) myReviews = m.data;
+    if(p.error || l.error || m.error) console.warn("loadProfileExtras:", p.error || l.error || m.error);
+    renderProfile();
+  }catch(e){ console.warn("loadProfileExtras:", e); }
+}
+async function loadModReviews(){
+  try{
+    const {data, error} = await db.rpc("mod_reviews");
+    if(error){ toast(friendly(error)); return; }
+    modReviews = data || []; renderModReviews();
+  }catch(e){ toast(friendly(e)); }
+}
+async function loadStats(){
+  try{
+    const {data, error} = await db.rpc("teacher_stats");
+    if(error){ toast(friendly(error)); return; }
+    stats = data; renderStats();
+  }catch(e){ toast(friendly(e)); }
+}
+
+/* ---------- Предметы помощника ---------- */
+function renderSubjectPicker(containerId, selectedList, actionName){
+  const box = $(containerId);
+  if(!box) return;
+  const active = new Set(sanitizeSubjects(selectedList));
+  box.innerHTML = HELPER_SUBJECTS.map(s =>
+    `<button type="button" class="chip ${active.has(s) ? "on" : ""}" data-action="${esc(actionName)}" data-subject="${esc(s)}" aria-pressed="${active.has(s)}">${esc(s)}</button>`
+  ).join("");
+}
+function toggleLoginSubject(subj){
+  const clean = sanitizeSubjects(subj ? [subj] : []);
+  if(!clean.length) return;
+  loginSubjects = loginSubjects.includes(clean[0])
+    ? loginSubjects.filter(x => x !== clean[0])
+    : [...loginSubjects, clean[0]];
+  renderSubjectPicker("login-subjects", loginSubjects, "lsubj");
+}
+function toggleProfileSubject(subj){
+  const clean = sanitizeSubjects(subj ? [subj] : []);
+  if(!clean.length) return;
+  profileSubjects = profileSubjects.includes(clean[0])
+    ? profileSubjects.filter(x => x !== clean[0])
+    : [...profileSubjects, clean[0]];
+  renderSubjectPicker("profile-subjects", profileSubjects, "psubj");
+}
+async function saveProfileSubjects(){
+  if(!currentUser) return;
+  const clean = sanitizeSubjects(profileSubjects);
+  currentUser.subjects = clean;
+  profileSubjects = [...clean];
+  saveLocalSubjects(currentUser.id, clean);
+  if(filterSubject === "__MINE__" && !clean.length) filterSubject = "";
+  await syncProfileSubjectsToDb(currentUser.id, clean);
+  renderProfile();
+  toast(clean.length ? "Предметы для помощи сохранены" : "Список предметов очищен");
+}
+
+/* ---------- Уведомления (внутри приложения, без системных push) ---------- */
+const NOTIF_KEY_PREFIX = "schoolhelp.notifications.v1.";
+let notifications = [];
+let seenSnapshot = null;
+
+function notifKey(){
+  return currentUser ? NOTIF_KEY_PREFIX + currentUser.id : null;
+}
+function loadNotifications(){
+  const k = notifKey();
+  if(!k){ notifications = []; return; }
+  try{
+    const raw = lsGet(k);
+    const parsed = raw ? JSON.parse(raw) : [];
+    notifications = Array.isArray(parsed) ? parsed.slice(0, 60) : [];
+  }catch(e){ notifications = []; }
+}
+function saveNotifications(){
+  const k = notifKey();
+  if(!k) return;
+  lsSet(k, JSON.stringify(notifications.slice(0, 60)));
+}
+function pushNotification(title, body, targetTab = "mine", targetMineTab = null, showToast = false){
+  if(!currentUser) return;
+  const item = {
+    id: Date.now() + "-" + Math.random().toString(36).slice(2, 7),
+    title: String(title || "Уведомление"),
+    body: String(body || ""),
+    ts: Date.now(),
+    read: false,
+    targetTab,
+    targetMineTab
+  };
+  notifications.unshift(item);
+  notifications = notifications.slice(0, 60);
+  saveNotifications();
+  updateNotifBadges();
+  if(showToast) toast("🔔 " + item.title);
+}
+function detectNotificationChanges(nextRequests, nextReviews){
+  if(!currentUser) return;
+  const uid = currentUser.id;
+  const prevById = seenSnapshot ? seenSnapshot.byId : null;
+  const prevRevIds = seenSnapshot ? seenSnapshot.revIds : null;
+
+  if(prevById){
+    for(const r of nextRequests){
+      const old = prevById.get(r.id);
+      if(!old){
+        if(r.authorId !== uid && r.status === "open"){
+          const matchSubj = Array.isArray(currentUser.subjects) && currentUser.subjects.includes(r.subject);
+          if(matchSubj || r.urgency === "urgent"){
+            pushNotification(
+              (r.urgency === "urgent" ? "🔥 Срочный запрос: " : "📚 Новый запрос: ") + r.subject,
+              `«${r.topic}» от ${r.author}`,
+              "feed", null, false
+            );
+          }
+        }
+        continue;
+      }
+      if(r.authorId === uid && old.status === "open" && r.status === "in_progress" && r.helper){
+        pushNotification(
+          "Запрос взяли в работу",
+          `${r.helper} откликнулся на тему «${r.topic}»`,
+          "mine", "asked", true
+        );
+      }
+      if(r.authorId === uid && old.status === "in_progress" && r.status === "open"){
+        pushNotification(
+          "Помощник вернул запрос в ленту",
+          `Тема «${r.topic}» снова ждёт помощника`,
+          "mine", "asked", true
+        );
+      }
+      if(r.helperId === uid && old.status !== "resolved" && r.status === "resolved"){
+        const ptsText = r.points ? ` · +${r.points} ⭐` : "";
+        pushNotification(
+          "Запрос закрыт",
+          `«${r.topic}» отмечен как решённый${ptsText}`,
+          "mine", "helped", true
+        );
+      }
+      if((r.authorId === uid || r.helperId === uid) && old.status !== "under_review" && r.status === "under_review"){
+        pushNotification(
+          "Запрос отправлен на проверку",
+          `«${r.topic}» скрыт из ленты для проверки модератором`,
+          "mine", r.authorId === uid ? "asked" : "helped", true
+        );
+      }
+      if(currentUser.isMod && old.status !== "under_review" && r.status === "under_review"){
+        pushNotification(
+          "Новый запрос на проверке",
+          `«${r.topic}» (жалоб: ${r.reportsCount})`,
+          "mod", null, true
+        );
+      }
+    }
+    if(prevRevIds && nextReviews){
+      for(const [reqId, rev] of nextReviews.entries()){
+        if(!prevRevIds.has(reqId)){
+          const req = nextRequests.find(x => x.id === reqId);
+          if(req && req.helperId === uid){
+            pushNotification(
+              `Новый отзыв: ${rev.rating} ★`,
+              `По запросу «${req.topic}»${rev.body ? " — «" + rev.body + "»" : ""}`,
+              "profile", null, true
+            );
+          }
+        }
+      }
+    }
+  }
+
+  const byId = new Map();
+  for(const r of nextRequests){
+    byId.set(r.id, {status: r.status, helperId: r.helperId, reportsCount: r.reportsCount});
+  }
+  seenSnapshot = {
+    byId,
+    revIds: new Set(nextReviews ? nextReviews.keys() : [])
+  };
+}
+function updateNotifBadges(){
+  const unread = notifications.filter(n => !n.read).length;
+  document.querySelectorAll("[data-notif-badge]").forEach(el => {
+    el.textContent = unread > 99 ? "99+" : String(unread);
+    el.hidden = unread === 0;
+  });
+  const lbl = $("notif-unread-label");
+  if(lbl) lbl.textContent = unread ? `${unread} новых` : "Всё прочитано";
+}
+function renderNotifications(){
+  updateNotifBadges();
+  const box = $("notif-list");
+  if(!box) return;
+  if(!notifications.length){
+    box.innerHTML = emptyHtml("Пока нет уведомлений. Здесь появятся отклики, статусы запросов и отзывы.");
+    return;
+  }
+  box.innerHTML = notifications.map(n => `
+    <button type="button" class="notif-item ${n.read ? "" : "unread"}" data-action="opennotif" data-id="${esc(n.id)}">
+      <div class="notif-top">
+        <span class="notif-title">${n.read ? "" : "🔵 "}${esc(n.title)}</span>
+        <span class="notif-time">${esc(ago(n.ts))}</span>
+      </div>
+      ${n.body ? `<p class="notif-body">${esc(n.body)}</p>` : ""}
+    </button>
+  `).join("");
+}
+function openNotificationItem(nid){
+  const item = notifications.find(x => x.id === nid);
+  if(item){
+    item.read = true;
+    saveNotifications();
+    updateNotifBadges();
+  }
+  if(item && item.targetMineTab){
+    mineTab = item.targetMineTab;
+  }
+  setView((item && item.targetTab) || "mine");
+}
+function markAllNotificationsRead(){
+  notifications.forEach(n => { n.read = true; });
+  saveNotifications();
+  renderNotifications();
+  toast("Все уведомления прочитаны");
+}
+function clearNotifications(){
+  notifications = [];
+  saveNotifications();
+  renderNotifications();
+  toast("Список уведомлений очищен");
+}
+
+/* ---------- Правила, вход ---------- */
+function acceptRules(){ lsSet(RULES_KEY, "1"); rulesOk = true; render(); }
+async function handleLogin(e){
+  e.preventDefault();
+  const name = $("l-name").value.trim();
+  if(!name){ toast("Введите своё имя"); $("l-name").focus(); return; }
+  if(!db){ toast("Приложение не подключено к базе данных"); return; }
+  const btn = e.target.querySelector("button[type=submit]");
+  btn.disabled = true;
+  try{
+    const {data:{session}} = await db.auth.getSession();
+    if(!session){
+      const r = await db.auth.signInAnonymously();
+      if(r.error){ toast(friendly(r.error)); return; }
+    }
+    const {data, error} = await db.rpc("join_school", {p_name:name, p_grade:$("l-grade").value, p_code:$("l-code").value.trim()});
+    if(error){ toast(friendly(error)); return; }
+    const chosen = sanitizeSubjects(loginSubjects);
+    if(chosen.length){
+      saveLocalSubjects(data.id, chosen);
+      data.helper_subjects = chosen;
+      await syncProfileSubjectsToDb(data.id, chosen);
+    }
+    setUser(data);
+    loginSubjects = [];
+    view = "feed";
+    await refresh(); render();
+    toast("Добро пожаловать, "+name+"!");
+  }catch(err){ toast(friendly(err)); }
+  finally{ btn.disabled = false; }
+}
+function logout(){ currentUser = null; requests = []; profileSubjects = []; notifications = []; seenSnapshot = null; updateNotifBadges(); render(); }
+
+/* ---------- Создание и редактирование ---------- */
+async function handleCreate(e){
+  e.preventDefault();
+  const topic = $("c-topic").value.trim(), desc = $("c-desc").value.trim();
+  if(!topic || !desc){ toast("Заполните тему и подробности"); return; }
+  if(editingId){
+    const ok = await call("edit_request", {p_id:editingId, p_subject:$("c-subject").value, p_topic:topic, p_desc:desc}, "Изменения сохранены");
+    if(ok){ editingId = null; e.target.reset(); $("c-subject").value = "Информатика"; setView("mine"); }
+    return;
+  }
+  const left = cooldownLeft();
+  if(left > 0){ toast("Подождите "+left+" с перед следующим запросом"); return; }
+  if(activeCount() >= MAX_ACTIVE){ toast("У вас уже "+MAX_ACTIVE+" активных запроса. Закройте один, чтобы создать новый."); return; }
+  const telegram = validateTelegram($("c-tg").value);
+  if(!telegram) return;
+  const ok = await call("create_request", {p_subject:$("c-subject").value,
+    p_urgency:document.querySelector('input[name="urgency"]:checked').value,
+    p_topic:topic, p_desc:desc, p_telegram:telegram}, "Запрос опубликован");
+  if(ok){ lsSet(POST_KEY, String(Date.now())); e.target.reset(); $("c-subject").value = "Информатика"; setView("mine"); }
+}
+function startEdit(id){
+  const r = find(id);
+  if(!r || r.status !== "open" || r.authorId !== currentUser.id) return;
+  editingId = r.id;
+  $("c-subject").value = r.subject; $("c-topic").value = r.topic; $("c-desc").value = r.desc;
+  setView("create");
+}
+function updateCooldown(){
+  const b = $("c-submit"); if(!b) return;
+  if(editingId){ b.disabled = false; b.textContent = "Сохранить изменения"; return; }
+  const s = cooldownLeft();
+  b.disabled = s > 0;
+  b.textContent = s > 0 ? "Подождите "+s+" с" : "Опубликовать запрос";
+}
+
+/* ---------- Действия ---------- */
+const takeOn = id => call("take_request", {p_id:Number(id)}, "Вы взяли запрос. Telegram открыт");
+const release = id => call("release_request", {p_id:Number(id)}, "Запрос возвращён в ленту");
+const approve = id => call("mod_approve", {p_id:Number(id)}, "Запрос возвращён в ленту");
+async function cancelReq(id){
+  if(!confirm("Отменить запрос? Он исчезнет из ленты.")) return;
+  await call("cancel_request", {p_id:Number(id)}, "Запрос отменён");
+}
+async function report(id){
+  const s = await call("report_request", {p_id:Number(id)});
+  if(s) toast(s === "under_review" ? "Запрос скрыт и ушёл на проверку" : "Жалоба отправлена");
+}
+async function removeReq(id){
+  if(!confirm("Удалить запрос навсегда?")) return;
+  await call("mod_delete", {p_id:Number(id)}, "Запрос удалён");
+}
+
+/* ---------- Отзыв при закрытии запроса ---------- */
+function renderReviewForm(){
+  $("rv-stars").innerHTML = [1,2,3,4,5].map(n =>
+    `<button type="button" class="star ${n <= rv.rating ? "on" : ""}" data-action="star" data-n="${n}" role="radio" aria-checked="${n === rv.rating}" aria-label="Rate ${n} star${n > 1 ? "s" : ""}">★</button>`).join("");
+  const list = !rv.rating ? [] : rv.rating >= 4 ? TAGS_GOOD : TAGS_LOW;
+  $("rv-tags").innerHTML = list.map(t =>
+    `<button type="button" class="chip ${rv.tags.includes(t) ? "on" : ""}" data-action="rtag" data-tag="${esc(t)}" aria-pressed="${rv.tags.includes(t)}">${esc(t)}</button>`).join("");
+  $("rv-tags-wrap").hidden = !list.length;
+  $("rv-submit").disabled = !rv.rating || rv.busy;
+}
+function openReview(id){
+  resolvingId = Number(id);
+  rv = {rating:0, tags:[], image:null, busy:false};
+  $("rv-helper").textContent = (find(id) || {}).helper || "помощник";
+  $("rv-text").value = ""; $("rv-count").textContent = "0/200";
+  $("rv-file").value = ""; $("rv-photo-box").hidden = true;
+  renderReviewForm();
+  $("review-modal").hidden = false;
+  const first = $("rv-stars").querySelector(".star"); if(first) first.focus();
+}
+function closeReview(){ resolvingId = null; $("review-modal").hidden = true; }
+function pickStar(n){
+  rv.rating = Number(n);
+  const list = rv.rating >= 4 ? TAGS_GOOD : TAGS_LOW;
+  rv.tags = rv.tags.filter(t => list.includes(t));
+  renderReviewForm();
+}
+function pickTag(tag){
+  if(rv.tags.includes(tag)) rv.tags = rv.tags.filter(t => t !== tag);
+  else if(rv.tags.length < 3) rv.tags.push(tag);
+  else toast("Можно выбрать не больше 3");
+  renderReviewForm();
+}
+function compressImage(file){
+  return new Promise((resolve, reject) => {
+    if(!file.type.startsWith("image/") || file.type === "image/svg+xml") return reject(new Error("Подходит только фото (JPG, PNG, WebP)"));
+    if(file.size > 10*1024*1024) return reject(new Error("Фото слишком большое (больше 10 МБ)"));
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      let max = 1000, q = 0.7;
+      for(let i = 0; i < 6; i++){
+        const k = Math.min(1, max / Math.max(img.width, img.height));
+        const c = document.createElement("canvas");
+        c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
+        const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+        const out = c.toDataURL("image/jpeg", q);
+        if(out.length <= 150000) return resolve(out);
+        max = Math.round(max * 0.8); q = Math.max(0.4, q - 0.08);
+      }
+      reject(new Error("Не удалось уменьшить фото. Выберите другое"));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Не удалось открыть фото")); };
+    img.src = url;
+  });
+}
+function clearPreview(){ rv.image = null; $("rv-file").value = ""; $("rv-photo-box").hidden = true; }
+async function onPhotoPicked(e){
+  const f = e.target.files[0]; if(!f) return;
+  try{
+    rv.image = await compressImage(f);
+    $("rv-preview").src = rv.image; $("rv-photo-box").hidden = false;
+  }catch(err){ clearPreview(); toast(err.message); }
+}
+async function confirmReview(){
+  const id = resolvingId;
+  if(!id || !rv.rating || rv.busy) return;
+  rv.busy = true; renderReviewForm();
+  const pts = await call("resolve_request", {p_id:id, p_rating:rv.rating, p_tags:rv.tags, p_text:$("rv-text").value.trim(), p_image:rv.image});
+  rv.busy = false;
+  if(pts === null){ renderReviewForm(); return; }
+  closeReview();
+  toast(Number(pts) > 0 ? "Запрос закрыт. Помощник получил +"+pts+" баллов!" : "Спасибо за отзыв! Запрос закрыт.");
+}
+async function showPhoto(id){
+  try{
+    const {data, error} = await db.from("request_proofs").select("image").eq("request_id", Number(id)).maybeSingle();
+    if(error){ toast(friendly(error)); return; }
+    if(!data || !String(data.image).startsWith("data:image/jpeg;base64,")){ toast("Фото недоступно"); return; }
+    $("photo-img").src = data.image; $("photo-modal").hidden = false;
+  }catch(e){ toast(friendly(e)); }
+}
+async function delProof(id){
+  if(!confirm("Удалить фото у этого отзыва?")) return;
+  await call("mod_remove_proof", {p_id:Number(id)}, "Фото удалено");
+}
+function reviewHtml(r){
+  const v = reviews.get(r.id);
+  let h = `<p class="note">✨ Закрыто${r.helper ? ". Помог(ла): <b>"+esc(r.helper)+"</b>" : ""}${r.points ? " (+"+esc(r.points)+" ⭐)" : ""}</p>`;
+  if(v){
+    h += `<div class="note"><span class="stars-ro" aria-label="Rating ${esc(v.rating)} out of 5">${esc(stars(v.rating))}</span>`;
+    if(v.tags.length) h += `<div class="tags" style="margin-top:6px">${v.tags.map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div>`;
+    if(v.body) h += `<div style="margin-top:6px">💬 «${esc(v.body)}»</div>`;
+    h += "</div>";
+  } else if(r.thanks) h += `<p class="note">💬 «${esc(r.thanks)}»</p>`;
+  if(r.hasProof) h += `<button class="btn ghost" data-action="photo" data-id="${r.id}" aria-label="Show attached study photo">📷 Показать фото</button>`;
+  return h;
+}
+
+/* ---------- Отрисовка ---------- */
+function roleBadgeHtml(r){
+  if(!currentUser) return "";
+  if(r.authorId === currentUser.id) return '<span class="role-badge asked">🙋 Мой вопрос</span>';
+  if(r.helperId === currentUser.id) return '<span class="role-badge helped">🤝 Я помогал</span>';
+  return "";
+}
+function counterpartyLine(r){
+  if(!currentUser) return `👤 ${esc(r.author)}`;
+  if(r.authorId === currentUser.id){
+    return r.helper ? `👤 Вы · Помощник: <b>${esc(r.helper)}</b>` : "👤 Вы · Ждёт помощника";
+  }
+  if(r.helperId === currentUser.id){
+    return `👤 Автор: <b>${esc(r.author)}</b>`;
+  }
+  return `👤 ${esc(r.author)}`;
+}
+function helperPointsHint(r){
+  if(!currentUser || r.helperId !== currentUser.id || r.status !== "resolved") return "";
+  if(r.points > 0){
+    return `<span class="pts-pill win">+${esc(r.points)} ⭐ начислено</span>`;
+  }
+  const v = reviews.get(r.id);
+  let reason = "0 ⭐";
+  if(v && v.rating <= 3) reason = `0 ⭐ · оценка ${esc(v.rating)} ★`;
+  else if(r.claimedAt && r.closedAt && (r.closedAt - r.claimedAt) < 180000) reason = "0 ⭐ · закрыто меньше чем за 3 мин";
+  else reason = "0 ⭐ · не начислено (лимит пары или условия)";
+  return `<span class="pts-pill zero">${reason}</span>`;
+}
+function actionsHtml(r){
+  const mine = r.authorId === currentUser.id, isHelper = r.helperId === currentUser.id;
+  let h = "";
+  if(r.status === "open"){
+    h += mine
+      ? `<p class="note">⏳ Ждём помощника…</p>
+         <div class="btn-pair">
+           <button class="btn ghost" data-action="edit" data-id="${r.id}" aria-label="Edit this request">✏️ Изменить</button>
+           <button class="btn bad" data-action="cancel" data-id="${r.id}" aria-label="Cancel this request">🗑️ Отменить</button>
+         </div>`
+      : `<button class="btn" data-action="take" data-id="${r.id}">🤝 Беру в работу</button>`;
+  }
+  if(r.status === "in_progress"){
+    const hr = ratings.get(r.helperId);
+    h += `<p class="note">🙌 Помогает: <b>${esc(r.helper)}</b>${hr ? " · ⭐ "+esc(hr.avg)+" ("+esc(hr.cnt)+")" : ""}</p>`;
+    if(r.claimedAt && (mine || isHelper)) h += `<p class="hint">⏱ Вернётся в ленту через ${esc(hoursLeft(r))} ч, если запрос не закрыть.</p>`;
+    if(isHelper && r.telegram){
+      h += `<a class="btn tg" href="https://t.me/${encodeURIComponent(r.telegram)}" target="_blank" rel="noopener noreferrer" aria-label="Open Telegram chat with ${esc(r.author)}">💬 Написать в Telegram (@${esc(r.telegram)})</a>`;
+    } else if(!mine){
+      h += '<span class="btn tg off" role="link" aria-disabled="true" aria-label="Telegram contact is available only to the helper">💬 Контакт доступен помощнику</span>';
+    }
+    if(isHelper) h += `<button class="btn ghost" data-action="release" data-id="${r.id}" aria-label="Return this request to the feed">↩️ Вернуть в ленту</button>`;
+    if(mine) h += `<button class="btn ok" data-action="resolve" data-id="${r.id}">✅ Решено</button>`;
+  }
+  if(r.status === "under_review") h += '<p class="note">🚩 Запрос на проверке у модератора.</p>';
+  if(r.status === "resolved") h += reviewHtml(r);
+  return h;
+}
+function cardHtml(r){
+  const mine = r.authorId === currentUser.id;
+  const canReport = !mine && (r.status === "open" || r.status === "in_progress") && !r.reportedBy.includes(currentUser.id);
+  const reportBtn = canReport ? `<button class="icon-btn" data-action="report" data-id="${r.id}" aria-label="Report this request">🚩</button>` : "";
+  return `<article class="card ${r.urgency === "urgent" && r.status !== "resolved" ? "urgent" : ""}">
+    <div class="card-top">
+      <div class="tags">
+        ${roleBadgeHtml(r)}
+        <span class="tag">${esc(r.subject)}</span>
+        ${r.urgency === "urgent" ? '<span class="tag urg">🔥 Срочно</span>' : ""}
+        <span class="tag ${esc(r.status)}">${esc(STATUS_LABEL[r.status])}</span>
+      </div>${reportBtn}
+    </div>
+    <h3>${esc(r.topic)}</h3>
+    <p class="desc">${esc(r.desc)}</p>
+    <div class="meta"><span>${counterpartyLine(r)}</span><span>${esc(ago(r.createdAt))}</span></div>
+    <div class="stack">${helperPointsHint(r)}${actionsHtml(r)}</div>
+  </article>`;
+}
+function modCardHtml(r){
+  return `<article class="card">
+    <div class="tags" style="margin-bottom:8px"><span class="tag">${esc(r.subject)}</span><span class="tag under_review">Жалоб: ${esc(r.reportsCount)}</span></div>
+    <h3>${esc(r.topic)}</h3>
+    <p class="desc">${esc(r.desc)}</p>
+    <div class="meta"><span>👤 ${esc(r.author)}</span><span>${esc(ago(r.createdAt))}</span></div>
+    <div class="btn-pair">
+      <button class="btn ok" data-action="approve" data-id="${r.id}" aria-label="Approve request and return it to the feed">Approve</button>
+      <button class="btn bad" data-action="remove" data-id="${r.id}" aria-label="Delete request permanently">Delete</button>
+    </div>
+  </article>`;
+}
+function renderModReviews(){
+  $("mod-reviews").innerHTML = modReviews.length ? modReviews.map(x => `<article class="card">
+    <div class="tags"><span class="tag stars-ro">${esc(stars(x.rating))}</span><span class="tag ${x.points ? "open" : "resolved"}">${x.points ? "+"+esc(x.points)+" ⭐" : "без баллов"}</span></div>
+    <h3 style="margin-top:8px">${esc(x.topic)}</h3>
+    <p class="desc">${esc(x.author)} → ${esc(x.helper)}${x.tags && x.tags.length ? " · "+x.tags.map(t => esc(t)).join(", ") : ""}</p>
+    ${x.body ? `<p class="note">💬 «${esc(x.body)}»</p>` : ""}
+    ${x.has_proof ? `<div class="btn-pair"><button class="btn ghost" data-action="photo" data-id="${esc(x.id)}" aria-label="Show attached study photo">📷 Фото</button><button class="btn bad" data-action="delproof" data-id="${esc(x.id)}" aria-label="Delete the attached photo">Удалить фото</button></div>` : ""}
+  </article>`).join("") : emptyHtml("Пока нет отзывов.");
+}
+const emptyHtml = text => `<div class="empty">${esc(text)}</div>`;
+
+function renderChips(){
+  const mySubjs = (currentUser && currentUser.subjects) || [];
+  const mineChip = mySubjs.length
+    ? `<button class="chip ${filterSubject === "__MINE__" ? "on" : ""}" data-action="chip" data-subject="__MINE__" aria-pressed="${filterSubject === "__MINE__"}">⭐ Мои предметы</button>`
+    : "";
+  const restChips = ["", ...SUBJECTS].map(s =>
+    `<button class="chip ${filterSubject === s ? "on" : ""}" data-action="chip" data-subject="${esc(s)}" aria-pressed="${filterSubject === s}">${s ? esc(s) : "Все"}</button>`).join("");
+  $("chips").innerHTML = mineChip + restChips;
+}
+function renderFeed(){
+  const q = $("f-search").value.trim().toLowerCase();
+  const mySet = new Set((currentUser && currentUser.subjects) || []);
+  const isMySubject = r => mySet.has(r.subject);
+  const list = requests
+    .filter(r => {
+      if(r.status !== "open" && r.status !== "in_progress") return false;
+      if(filterSubject === "__MINE__" && !isMySubject(r)) return false;
+      if(filterSubject && filterSubject !== "__MINE__" && r.subject !== filterSubject) return false;
+      return !q || (r.topic + " " + r.desc + " " + r.subject).toLowerCase().includes(q);
+    })
+    .sort((a,b) =>
+      (a.urgency === "urgent" ? 0 : 1) - (b.urgency === "urgent" ? 0 : 1)
+      || (isMySubject(a) ? 0 : 1) - (isMySubject(b) ? 0 : 1)
+      || b.createdAt - a.createdAt
+    );
+  $("feed").innerHTML = list.length ? list.map(cardHtml).join("")
+    : emptyHtml(q || filterSubject ? "Ничего не найдено. Измените поиск или фильтр." : "Пока нет открытых запросов. Загляните позже или создайте свой.");
+}
+function renderProfile(){
+  $("p-name").textContent = currentUser.name;
+  $("p-grade").textContent = currentUser.grade;
+  $("s-asked").textContent = requests.filter(r => r.authorId === currentUser.id).length;
+  $("s-helped").textContent = requests.filter(r => r.helperId === currentUser.id).length;
+  $("s-points").textContent = myPoints;
+  renderSubjectPicker("profile-subjects", profileSubjects, "psubj");
+  $("board").innerHTML = board.length
+    ? board.map((x,i) => `<li><span>${i+1}. ${esc(x.name)}, ${esc(x.grade)}</span><b>${esc(x.points)} ⭐</b></li>`).join("")
+    : "<li>На этой неделе пока никто не помог. Станьте первым!</li>";
+  const m = myReviews;
+  $("my-rating").innerHTML = !m || !m.cnt
+    ? '<p class="hint">Пока нет оценок. Помогайте другим, и здесь появятся отзывы.</p>'
+    : `<p style="margin:0 0 8px"><b style="font-size:24px">${esc(m.avg)}</b> <span class="stars-ro">${esc(stars(Math.round(m.avg)))}</span> <span class="hint">(${esc(m.cnt)} оценок)</span></p>` +
+      (m.recent || []).map(x => `<div class="note"><span class="stars-ro">${esc(stars(x.rating))}</span>` +
+        (x.tags && x.tags.length ? ` <span class="hint">${x.tags.map(t => esc(t)).join(", ")}</span>` : "") +
+        (x.body ? `<div>💬 «${esc(x.body)}»</div>` : "") + "</div>").join("");
+  $("mod-card").hidden = !currentUser.isMod;
+  $("mod-btn").textContent = "Запросы на проверке ("+requests.filter(r => r.status === "under_review").length+")";
+}
+function renderStats(){
+  if(!stats){ $("stats-body").innerHTML = emptyHtml("Загрузка…"); return; }
+  const rate = stats.total ? Math.round(stats.resolved / stats.total * 100) : 0;
+  const cells = [["Всего запросов", stats.total], ["Решено", stats.resolved], ["Решено, %", rate+"%"],
+    ["Ищут помощь", stats.open], ["В процессе", stats.in_progress], ["На проверке", stats.under_review]];
+  let h = '<div class="stats">' + cells.map(([l,v]) => `<div class="stat"><b>${esc(v)}</b><small>${esc(l)}</small></div>`).join("") + "</div>";
+  const groups = {};
+  (stats.helpers || []).forEach(x => (groups[x.grade] = groups[x.grade] || []).push(x));
+  const grades = Object.keys(groups).sort((a,b) => parseInt(a) - parseInt(b) || a.localeCompare(b));
+  h += grades.length
+    ? grades.map(g => `<div class="card"><h3>${esc(g)}</h3><ul class="board">` +
+        groups[g].map(x => `<li><span>${esc(x.name)}</span><span>решено ${esc(x.resolved)} · взято ${esc(x.helped)}</span></li>`).join("") +
+        "</ul></div>").join("")
+    : emptyHtml("Пока никто не помогал.");
+  $("stats-body").innerHTML = h;
+}
+
+function setView(v){
+  if(v !== "create" && editingId){ editingId = null; $("create-form").reset(); $("c-subject").value = "Информатика"; }
+  view = v; render(); window.scrollTo(0,0); refresh();
+}
+function render(){
+  const logged = !!currentUser && rulesOk;
+  let active = !rulesOk ? "rules" : !currentUser ? "login" : view;
+  if(currentUser && (active === "mod" || active === "stats") && !currentUser.isMod) active = "profile";
+  ["rules","login","feed","create","mine","profile","notif","mod","stats"].forEach(v => { $("v-"+v).hidden = v !== active; });
+  $("nav").hidden = !logged;
+  updateNotifBadges();
+  const navActive = (active === "mod" || active === "stats") ? "profile" : (active === "notif" ? "feed" : active);
+  document.querySelectorAll(".tab").forEach(t => {
+    if(t.dataset.tab === navActive) t.setAttribute("aria-current","page");
+    else t.removeAttribute("aria-current");
+  });
+  if(!logged){
+    if(active === "login") renderSubjectPicker("login-subjects", loginSubjects, "lsubj");
+    return;
+  }
+  if(active === "feed"){ renderChips(); renderFeed(); }
+  if(active === "create"){
+    $("c-title").textContent = editingId ? "Редактировать запрос" : "Новый запрос";
+    $("c-tg-field").hidden = $("c-urg-field").hidden = !!editingId;
+    updateCooldown();
+  }
+  if(active === "mine"){
+    const askedList = requests.filter(r => r.authorId === currentUser.id);
+    const helpedList = requests.filter(r => r.helperId === currentUser.id);
+    $("rtab-asked").textContent = `🙋 Мои вопросы (${askedList.length})`;
+    $("rtab-helped").textContent = `🤝 Я помогал (${helpedList.length})`;
+    $("rtab-asked").classList.toggle("on", mineTab === "asked");
+    $("rtab-helped").classList.toggle("on", mineTab === "helped");
+    $("rtab-asked").setAttribute("aria-selected", String(mineTab === "asked"));
+    $("rtab-helped").setAttribute("aria-selected", String(mineTab === "helped"));
+    const list = mineTab === "asked" ? askedList : helpedList;
+    $("mine").innerHTML = list.length
+      ? list.map(cardHtml).join("")
+      : emptyHtml(mineTab === "asked"
+          ? "У вас пока нет вопросов. Нажмите «Запрос», чтобы попросить помощи."
+          : "Вы ещё не брали запросы в работу. Загляните в «Ленту»!");
+  }
+  if(active === "profile") renderProfile();
+  if(active === "notif") renderNotifications();
+  if(active === "mod"){
+    const list = requests.filter(r => r.status === "under_review");
+    $("mod-list").innerHTML = list.length ? list.map(modCardHtml).join("") : emptyHtml("Нет запросов на проверке.");
+    renderModReviews();
+  }
+  if(active === "stats") renderStats();
+}
+
+/* ---------- События ---------- */
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-action]");
+  if(!b) return;
+  const {action, id, tab, subject, n, tag} = b.dataset;
+  if(action === "tab") setView(tab);
+  else if(action === "mtab"){ mineTab = b.dataset.mtab === "helped" ? "helped" : "asked"; render(); }
+  else if(action === "chip"){ filterSubject = subject; renderChips(); renderFeed(); }
+  else if(action === "lsubj") toggleLoginSubject(subject);
+  else if(action === "psubj") toggleProfileSubject(subject);
+  else if(action === "take") takeOn(id);
+  else if(action === "release") release(id);
+  else if(action === "resolve") openReview(id);
+  else if(action === "edit") startEdit(id);
+  else if(action === "cancel") cancelReq(id);
+  else if(action === "report") report(id);
+  else if(action === "approve") approve(id);
+  else if(action === "remove") removeReq(id);
+  else if(action === "logout") logout();
+  else if(action === "theme") cycleTheme();
+  else if(action === "star") pickStar(n);
+  else if(action === "rtag") pickTag(tag);
+  else if(action === "rmpreview") clearPreview();
+  else if(action === "photo") showPhoto(id);
+  else if(action === "delproof") delProof(id);
+  else if(action === "opennotif") openNotificationItem(id);
+});
+$("save-subjects-btn").addEventListener("click", saveProfileSubjects);
+$("notif-read-all").addEventListener("click", markAllNotificationsRead);
+$("notif-clear").addEventListener("click", clearNotifications);
+$("rules-ok").addEventListener("change", e => { $("rules-btn").disabled = !e.target.checked; });
+$("rules-btn").addEventListener("click", acceptRules);
+$("login-form").addEventListener("submit", handleLogin);
+$("create-form").addEventListener("submit", handleCreate);
+$("f-search").addEventListener("input", renderFeed);
+$("rv-submit").addEventListener("click", confirmReview);
+$("rv-cancel").addEventListener("click", closeReview);
+$("rv-file").addEventListener("change", onPhotoPicked);
+$("rv-text").addEventListener("input", e => { $("rv-count").textContent = e.target.value.length + "/200"; });
+$("photo-close").addEventListener("click", () => { $("photo-modal").hidden = true; $("photo-img").removeAttribute("src"); });
+document.addEventListener("keydown", e => {
+  if(e.key !== "Escape") return;
+  if(!$("photo-modal").hidden) $("photo-close").click();
+  else if(!$("review-modal").hidden) closeReview();
+});
+setInterval(updateCooldown, 1000);
+setInterval(() => { if(!document.hidden && currentUser && view !== "create") refresh(); }, 20000);
+document.addEventListener("visibilitychange", () => { if(!document.hidden) refresh(); });
+
+/* ---------- Запуск ---------- */
+(async function init(){
+  applyTheme(lsGet(THEME_KEY) || "auto");
+  const grades = [];
+  for(let g = 7; g <= 11; g++) ["А","В"].forEach(l => grades.push(g+" «"+l+"»"));
+  $("l-grade").innerHTML = grades.map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join("");
+  $("l-grade").value = "10 «А»";
+  $("c-subject").innerHTML = SUBJECTS.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join("");
+  $("c-subject").value = "Информатика";
+  if(!db){
+    $("setup-msg").hidden = false;
+    $("setup-msg").textContent = configured
+      ? "Проверьте подключение к интернету: без него не загрузить базу данных."
+      : "Приложение ещё не подключено к базе данных: впишите SUPABASE_URL и SUPABASE_KEY в начале скрипта index.html.";
+    render(); return;
+  }
+  try{
+    const {data:{session}} = await db.auth.getSession();
+    if(session){
+      const {data} = await db.from("profiles").select("*").eq("id", session.user.id).maybeSingle();
+      if(data){ setUser(data); await refresh(); }
+    }
+  }catch(e){ toast(friendly(e)); }
+  render();
+})();
+
+if("serviceWorker" in navigator && /^https?:$/.test(location.protocol)){
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+}
+</script>
+</body>
+</html>
