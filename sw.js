@@ -1,7 +1,7 @@
 // Service worker: приложение работает как установленное и быстро открывается.
 // ВАЖНО: при каждом изменении файлов увеличивайте номер версии (v4 → v5 → ...),
 // чтобы у всех учеников обновился сохранённый кэш.
-const CACHE_NAME = "school-help-v5";
+const CACHE_NAME = "school-help-v6";
 const FILES = [
   "./", "./index.html", "./manifest.json",
   "./icons/icon-192.png", "./icons/icon-512.png",
