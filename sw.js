@@ -1,11 +1,27 @@
 // Service worker: приложение работает как установленное и быстро открывается.
-// ВАЖНО: при каждом изменении файлов увеличивайте номер версии (v4 → v5 → ...),
+// ВАЖНО: при каждом изменении файлов увеличивайте номер версии (v6 → v7 → ...),
 // чтобы у всех учеников обновился сохранённый кэш.
-const CACHE_NAME = "school-help-v6";
+const CACHE_NAME = "school-help-v7";
 const FILES = [
-  "./", "./index.html", "./manifest.json",
-  "./icons/icon-192.png", "./icons/icon-512.png",
-  "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png"
+  "./",
+  "./index.html",
+  "./manifest.json",
+  "./icons/icon-192.png",
+  "./icons/icon-512.png",
+  "./icons/icon-maskable-512.png",
+  "./icons/apple-touch-icon.png",
+  "./css/tokens.css",
+  "./css/base.css",
+  "./css/components.css",
+  "./js/config.js",
+  "./js/utils.js",
+  "./js/state.js",
+  "./js/notifications.js",
+  "./js/api.js",
+  "./js/views/feed.js",
+  "./js/views/profile.js",
+  "./js/views/review.js",
+  "./js/main.js"
 ];
 
 self.addEventListener("install", e => {
